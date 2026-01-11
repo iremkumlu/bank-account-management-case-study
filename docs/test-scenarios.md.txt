@@ -1,0 +1,29 @@
+# Test Scenarios – Money Transfer
+
+---
+
+## Test 1 – Successful Money Transfer
+
+```gherkin
+Given Customer account balance is 15,000 TRY
+And Daily transfer limit is not exceeded
+When Customer transfers 2,000 TRY
+Then Transfer should be successful
+And Account balance should be 12,998.50 TRY (2000 + 1.50 commission)
+And Receiver account should receive 2,000 TRY
+
+
+## Test 2 – Insufficient Balance
+
+Given Customer account balance is 500 TRY
+When Customer attempts to transfer 1,000 TRY
+Then System should return "Insufficient balance" error
+And Transaction should not be completed
+
+
+##  Test 3 – Daily Transfer Limit Exceeded
+
+Given Customer has transferred 45,000 TRY today
+When Customer attempts to transfer additional 10,000 TRY
+Then System should return "Daily transfer limit exceeded" error
+And Transaction should not be completed

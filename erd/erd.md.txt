@@ -1,0 +1,6 @@
+Musteri (1) ----< Hesap (M) >----< Islem (M) >---- (1) IslemTuru
+                  │
+                  │ (1)
+                  │
+                  ▼ (0..1)
+              KrediKarti

@@ -1,0 +1,57 @@
+-- Müşteri para gönderebilir mi kontrolü
+SELECT 
+    h.hesap_no,
+    h.bakiye,
+    2000.00 AS transfer_tutari,  -- Gönderilecek tutar
+    CASE 
+        WHEN h.bakiye >= 2000.00 THEN 'Transfer Yapılabilir'
+        ELSE 'Yetersiz Bakiye'
+    END AS durum
+FROM Hesap h
+WHERE h.hesap_id = 1;
+
+
+-- Bir müşterinin günlük transfer limitini kontrol et (max 50,000 TL)
+SELECT 
+    m.ad,
+    m.soyad,
+    SUM(i.tutar) AS gunluk_toplam,
+    50000.00 - SUM(i.tutar) AS kalan_limit,
+    CASE 
+        WHEN SUM(i.tutar) >= 50000.00 THEN 'Limit Aşıldı'
+        ELSE 'İşlem Yapılabilir'
+    END AS durum
+FROM Islem i
+JOIN Hesap h ON i.hesap_id = h.hesap_id
+JOIN Musteri m ON h.musteri_id = m.musteri_id
+WHERE DATE(i.islem_tarihi) = CURDATE()
+    AND m.musteri_id = 1
+    AND i.islem_turu_id IN (3, 4)  -- Havale ve EFT
+GROUP BY m.musteri_id, m.ad, m.soyad;
+
+
+-- Kredi kartı harcama yapılabilir mi?
+SELECT 
+    kk.kart_no,
+    kk.limit_tutar,
+    kk.kullanilan_tutar,
+    (kk.limit_tutar - kk.kullanilan_tutar) AS kullanilabilir_limit,
+    500.00 AS harcama_tutari,  -- Yapılacak harcama
+    CASE 
+        WHEN (kk.limit_tutar - kk.kullanilan_tutar) >= 500.00 
+            THEN 'Harcama Yapılabilir'
+        ELSE 'Limit Yetersiz'
+    END AS durum
+FROM KrediKarti kk
+WHERE kk.kart_id = 1 AND kk.durum = 'Aktif';
+
+
+-- İşlem komisyonunu hesapla
+SELECT 
+    it.tur_adi,
+    1500.00 AS islem_tutari,  -- İşlem tutarı
+    it.komisyon_sabit,
+    it.komisyon_orani,
+    (it.komisyon_sabit + (1500.00 * it.komisyon_orani / 100)) AS toplam_komisyon
+FROM IslemTuru it
+WHERE it.tur_id = 4;  -- EFT işlemi

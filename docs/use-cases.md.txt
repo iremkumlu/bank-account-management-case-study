@@ -1,0 +1,58 @@
+# Use Case Documentation
+
+---
+
+## UC-001 – Customer Account Creation
+
+**Actor:** Customer  
+**Precondition:** Customer provides valid identity information  
+
+### Main Flow
+1. Customer submits account creation request
+2. System validates customer information
+3. System creates customer record
+4. System creates a default account
+5. System confirms account creation
+
+---
+
+## UC-002 – Account Balance Inquiry
+
+**Actor:** Customer  
+**Precondition:** Customer has an active account  
+
+### Main Flow
+1. Customer logs into the system
+2. Customer selects an account
+3. System displays current balance
+
+---
+
+## UC-003 – Money Transfer (Wire Transfer)
+
+**Actor:** Customer  
+**Precondition:** Customer has an active account with sufficient balance  
+
+### Main Flow
+1. Customer selects sender account
+2. Customer enters receiver IBAN
+3. Customer enters transfer amount
+4. System checks balance
+5. System checks daily transfer limit
+6. System calculates commission
+7. Customer confirms the transaction
+8. System completes the transfer
+9. System generates transaction receipt
+
+---
+
+## UC-004 – Credit Card Usage
+
+**Actor:** Customer  
+**Precondition:** Customer has an active credit card  
+
+### Main Flow
+1. Customer initiates a card payment
+2. System checks available credit limit
+3. System approves or rejects the transaction
+4. System updates card usage information

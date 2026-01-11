@@ -1,0 +1,113 @@
+SELECT 
+    m.ad,
+    m.soyad,
+    m.tc_no,
+    COUNT(h.hesap_id) AS toplam_hesap,
+    SUM(h.bakiye) AS toplam_bakiye,
+    GROUP_CONCAT(h.hesap_turu SEPARATOR ', ') AS hesap_turleri
+FROM Musteri m
+LEFT JOIN Hesap h ON m.musteri_id = h.musteri_id
+WHERE m.durum = 'Aktif' AND h.durum = 'Aktif'
+GROUP BY m.musteri_id, m.ad, m.soyad, m.tc_no
+ORDER BY toplam_bakiye DESC;
+
+
+SELECT 
+    DATE(i.islem_tarihi) AS tarih,
+    it.tur_adi,
+    COUNT(i.islem_id) AS islem_sayisi,
+    SUM(i.tutar) AS toplam_tutar,
+    SUM(i.komisyon) AS toplam_komisyon,
+    AVG(i.tutar) AS ortalama_tutar
+FROM Islem i
+JOIN IslemTuru it ON i.islem_turu_id = it.tur_id
+WHERE i.durum = 'Başarılı'
+    AND DATE(i.islem_tarihi) >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+GROUP BY DATE(i.islem_tarihi), it.tur_adi
+ORDER BY tarih DESC, toplam_tutar DESC;
+
+SELECT 
+    m.ad,
+    m.soyad,
+    h.hesap_no,
+    i.islem_tarihi,
+    it.tur_adi,
+    i.tutar,
+    i.komisyon,
+    i.aciklama,
+    i.durum
+FROM Islem i
+JOIN Hesap h ON i.hesap_id = h.hesap_id
+JOIN Musteri m ON h.musteri_id = m.musteri_id
+JOIN IslemTuru it ON i.islem_turu_id = it.tur_id
+WHERE m.musteri_id = 1  -- Belirli müşteri
+    AND i.islem_tarihi >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+ORDER BY i.islem_tarihi DESC;
+
+
+
+SELECT 
+    m.ad,
+    m.soyad,
+    kk.kart_no,
+    kk.kart_tipi,
+    kk.limit_tutar,
+    kk.kullanilan_tutar,
+    (kk.limit_tutar - kk.kullanilan_tutar) AS kalan_limit,
+    ROUND((kk.kullanilan_tutar * 100.0 / kk.limit_tutar), 2) AS kullanim_yuzdesi
+FROM KrediKarti kk
+JOIN Hesap h ON kk.hesap_id = h.hesap_id
+JOIN Musteri m ON h.musteri_id = m.musteri_id
+WHERE kk.durum = 'Aktif'
+ORDER BY kullanim_yuzdesi DESC;
+
+
+
+SELECT 
+    it.tur_adi,
+    COUNT(i.islem_id) AS islem_sayisi,
+    SUM(i.tutar) AS toplam_islem_hacmi,
+    SUM(i.komisyon) AS toplam_komisyon_geliri,
+    AVG(i.komisyon) AS ortalama_komisyon,
+    ROUND((SUM(i.komisyon) * 100.0 / SUM(i.tutar)), 4) AS komisyon_orani_yuzde
+FROM Islem i
+JOIN IslemTuru it ON i.islem_turu_id = it.tur_id
+WHERE i.durum = 'Başarılı'
+    AND i.islem_tarihi >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
+GROUP BY it.tur_id, it.tur_adi
+ORDER BY toplam_komisyon_geliri DESC;
+
+
+SELECT 
+    m.ad,
+    m.soyad,
+    m.telefon,
+    h.hesap_no,
+    h.hesap_turu,
+    h.bakiye,
+    h.para_birimi,
+    DATEDIFF(CURDATE(), h.acilis_tarihi) AS hesap_yasi_gun
+FROM Hesap h
+JOIN Musteri m ON h.musteri_id = m.musteri_id
+WHERE h.bakiye > 50000
+    AND h.durum = 'Aktif'
+ORDER BY h.bakiye DESC
+LIMIT 10;
+
+
+SELECT 
+    m.ad,
+    m.soyad,
+    h.hesap_no,
+    COUNT(i.islem_id) AS islem_sayisi,
+    SUM(i.tutar) AS toplam_tutar,
+    AVG(i.tutar) AS ortalama_tutar,
+    MAX(i.tutar) AS max_tutar
+FROM Islem i
+JOIN Hesap h ON i.hesap_id = h.hesap_id
+JOIN Musteri m ON h.musteri_id = m.musteri_id
+WHERE DATE(i.islem_tarihi) = CURDATE()
+GROUP BY m.musteri_id, m.ad, m.soyad, h.hesap_no
+HAVING COUNT(i.islem_id) > 10  -- Günde 10'dan fazla işlem
+    OR SUM(i.tutar) > 100000    -- Günlük toplam 100k üzeri
+ORDER BY islem_sayisi DESC;

@@ -1,0 +1,33 @@
+INSERT INTO Musteri (tc_no, ad, soyad, email, telefon, dogum_tarihi) VALUES
+('12345678901', 'Ahmet', 'Yılmaz', 'ahmet.yilmaz@email.com', '05321234567', '1985-03-15'),
+('23456789012', 'Ayşe', 'Demir', 'ayse.demir@email.com', '05339876543', '1990-07-22'),
+('34567890123', 'Mehmet', 'Kaya', 'mehmet.kaya@email.com', '05345678901', '1988-11-10'),
+('45678901234', 'Zeynep', 'Şahin', 'zeynep.sahin@email.com', '05356789012', '1995-01-30');
+
+
+INSERT INTO Hesap (musteri_id, hesap_no, hesap_turu, bakiye, para_birimi, faiz_orani, acilis_tarihi) VALUES
+(1, 'TR330006100519786457841326', 'Vadesiz', 15000.00, 'TRY', 0.00, '2023-01-15'),
+(1, 'TR440006100519786457841327', 'Vadeli', 50000.00, 'TRY', 12.50, '2023-06-01'),
+(2, 'TR550006100519786457841328', 'Vadesiz', 8500.00, 'TRY', 0.00, '2022-09-20'),
+(3, 'TR660006100519786457841329', 'Vadesiz', 22000.00, 'TRY', 0.00, '2024-01-05'),
+(4, 'TR770006100519786457841330', 'Yatırım', 100000.00, 'USD', 5.00, '2023-12-10');
+
+INSERT INTO IslemTuru (tur_adi, komisyon_orani, komisyon_sabit, min_tutar, max_tutar) VALUES
+('Para Yatırma', 0.00, 0.00, 10.00, NULL),
+('Para Çekme', 0.00, 2.00, 10.00, 5000.00),
+('Havale', 0.00, 1.50, 10.00, NULL),
+('EFT', 0.50, 5.00, 10.00, NULL),
+('Fatura Ödeme', 0.00, 1.00, 10.00, NULL),
+('Kredi Kartı Harcama', 0.00, 0.00, 1.00, NULL);
+
+INSERT INTO Islem (hesap_id, islem_turu_id, tutar, gonderen_hesap, alici_hesap, aciklama, komisyon, durum, referans_no) VALUES
+(1, 1, 5000.00, NULL, 'TR330006100519786457841326', 'Maaş yatırımı', 0.00, 'Başarılı', 'REF2026011001'),
+(1, 3, 2000.00, 'TR330006100519786457841326', 'TR550006100519786457841328', 'Kira ödemesi', 1.50, 'Başarılı', 'REF2026011002'),
+(2, 2, 1000.00, 'TR550006100519786457841328', NULL, 'ATM para çekme', 2.00, 'Başarılı', 'REF2026011003'),
+(3, 4, 3500.00, 'TR660006100519786457841329', 'TR110006100519786457841400', 'Fatura ödemesi', 5.00, 'Başarılı', 'REF2026011004'),
+(1, 5, 450.00, 'TR330006100519786457841326', NULL, 'Elektrik faturası', 1.00, 'Başarılı', 'REF2026011005');
+
+INSERT INTO KrediKarti (hesap_id, kart_no, kart_tipi, limit_tutar, kullanilan_tutar, son_kullanim_tarihi, cvv) VALUES
+(1, '4532123456789012', 'Platinum', 25000.00, 8500.00, '2027-12-31', '123'),
+(3, '5425233430109903', 'Gold', 15000.00, 3200.00, '2028-06-30', '456'),
+(4, '4916338506082832', 'Classic', 10000.00, 1500.00, '2027-09-30', '789');
